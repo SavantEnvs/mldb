@@ -1,0 +1,4 @@
+# Keep local build output out of the context; the full repo incl. .git is baked in on purpose.
+mayhem/build/
+*.swp
+.DS_Store

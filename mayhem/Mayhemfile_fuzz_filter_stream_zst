@@ -1,0 +1,9 @@
+project: savantenvs/mldb
+target: fuzz_filter_stream_zst
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz_filter_stream_zst/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_filter_stream_zst
+    libfuzzer: true
+    timeout: 10

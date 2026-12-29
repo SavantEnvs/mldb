@@ -1,0 +1,9 @@
+project: savantenvs/mldb
+target: fuzz_behavior_domain
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz_behavior_domain/testsuite
+cmds:
+  - cmd: /mayhem/fuzz_behavior_domain
+    libfuzzer: true
+    timeout: 10

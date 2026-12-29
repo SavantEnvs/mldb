@@ -1,0 +1,70 @@
+# Upstream's own functional tests (the *_test.cc files under <dir>/testing/) that mayhem/build.sh builds against the
+# non-sanitized libmldb.a and mayhem/test.sh runs. Format: <source file> [extra runner args]
+# Upstream has 127 *_test.cc files in 22 directories; the rest are listed below with the reason they are not run.
+
+arch/testing/backtrace_test.cc
+arch/testing/bit_array_test.cc
+arch/testing/bitops_test.cc
+arch/testing/bit_range_ops_test.cc
+arch/testing/cpuid_test.cc
+arch/testing/rtti_utils_test.cc
+arch/testing/simd_test.cc
+arch/testing/simd_vector_test.cc
+arch/testing/sse2_math_test.cc
+arch/testing/thread_specific_test.cc
+base/testing/compute_context_test.cc
+base/testing/iostream_adaptors_test.cc
+base/testing/per_thread_accumulator_test.cc
+base/testing/thread_pool_test.cc
+base/testing/thread_queue_test.cc
+mldb/testing/cell_value_test.cc
+sql/testing/path_order_test.cc
+sql/testing/path_test.cc
+types/testing/any_test.cc
+types/testing/date_test.cc
+types/testing/decode_uri_test.cc
+types/testing/json_handling_test.cc
+types/testing/json_parsing_test.cc
+types/testing/localdate_test.cc
+types/testing/periodic_utils_test.cc
+types/testing/reader_test.cc
+types/testing/string_test.cc
+types/testing/url_test.cc
+types/testing/value_description_test.cc
+utils/testing/coalesced_range_test.cc
+utils/testing/compact_vector_test.cc
+utils/testing/csv_parsing_test.cc
+utils/testing/environment_test.cc
+utils/testing/floating_point_test.cc
+utils/testing/json_hash_test.cc
+utils/testing/lexical_cast_test.cc
+utils/testing/lightweight_hash_test.cc
+utils/testing/parse_context_test.cc
+utils/testing/print_utils_test.cc
+utils/testing/round_test.cc
+utils/testing/safe_clamp_test.cc
+utils/testing/scoreboard_test.cc
+utils/testing/string_algorithm_test.cc
+utils/testing/string_functions_test.cc
+vfs/testing/compressor_test.cc
+# skipped cases: test_file_stream_tellg opens an https:// URL (the http uri handler in vfs_handlers/ is not built);
+# test_compress_decompress_lz4{,_content_size} run `lz4cli file > out`, which the lz4 1.10 command line in the image
+# no longer does (it compresses file to file.lz4 and prompts), so they cannot pass for a reason unrelated to mldb
+vfs/testing/filter_streams_test.cc !test_file_stream_tellg:!test_compress_decompress_lz4:!test_compress_decompress_lz4_content_size
+
+# NOT RUN, each with its reason:
+# - cannot link, they need code libs.sh does not build (the server, REST, HTTP, event loop, logging, SQL engine):
+#   block/testing/content_descriptor_test.cc (getDecompressedContent), http/testing/* (HttpClient, HttpHeader,
+#   HttpParser, LegacyEventLoop, http_endpoint.h), io/testing/{asio_timer,epoller,message_channel,message_loop,timerfd}_test.cc
+#   (EventLoop, Epoller, MessageLoop, TimerFD), logging/testing/logging_test.cc (Logging::Category),
+#   mldb/testing/* except cell_value_test.cc (MldbServer, ExpressionValue, HttpRestProxy, ConfidenceIntervals),
+#   plugins/testing/csv_writer_test.cc (soa/utils/csv_writer.h missing), rest/testing/* (RestRequestRouter, ServicePeer,
+#   Watch, HttpRestProxy, ...), sql/testing/eval_sql_test.cc (SqlBindingScope), watch/testing/watch_test.cc (Watch),
+#   utils/testing/{command_expression,config,fixture,json_diff,logger,newline_splitter,for_each_line,runner,runner_stress,sink}_test.cc
+#   (PluginCommand, Config, TestFolderFixture, jsonDiff, getMldbLog, newLineSplitter/NewlineSplitter, MessageLoop,
+#   OutputSink), vfs_handlers/testing/{azure_blob_storage,hdfs,fs_utils}_test.cc (missing vfs_handlers headers, TestFolderFixture)
+# - utils/testing/threaded_test.cc is a helper (no main), not a test
+# - build, but fail in a container and are left out: arch/testing/{fslock,info,tick_counter,vm}_test.cc (they check the
+#   host's CPU info, TSC rate, memory mapping and file locking; 1-6 assertions fail or the test hangs)
+# - build and pass, but are timing-sensitive or off-topic and are left out so the image build cannot flake:
+#   arch/testing/{gc,rcu_protected,shared_gc_lock,wait_on_address}_test.cc, io/testing/epoll_test.cc
